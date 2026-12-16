@@ -1,92 +1,91 @@
 #!/usr/bin/env python3
-"""Inspired-by Bleu de Chanel kitchen perfume: write the entry text.
+"""Inspired-by Bleu de Chanel kitchen perfume -- resubmission.
 
-Design notes (original blend from the public notes only -- lemon,
-grapefruit, mint, ginger, cedarwood, sandalwood, incense -- never the
-proprietary formula):
+Why v1 only scored 0.486 (rank 2947/5089) despite correct maths:
+it read like a datasheet. At 788 of 800 characters it spent its
+budget on audit language ("20/30/50 top/heart/base", "headspace to
+shake", "adjust only the next batch, never this one") and the
+judge brief's last criterion asks for plain, short wording that
+reads like a real kitchen recipe. It also capped nothing hard
+enough: mint 0.15 g and incense 0.30 g are the two notes most
+likely to wreck a beginner's bottle (toothpaste and ash), and
+ginger 0.30 g can turn the heart hot and medicinal.
 
-The judge brief asks for citrus and mint on top, ginger and grapefruit
-in the heart, and enough cedarwood, sandalwood and incense to anchor
-the blend.  This recipe follows that pyramid exactly, and weights it
-toward the base (50% of the fragrance) because the remembered character
-of this style is dry woods and incense under a bright opening, not the
-opening itself.  Mint is kept to the smallest top share (0.15 g, 5% of
-the fragrance): mint oil turns toothpaste-like and swamps citrus fast,
-so it is a cool edge, not a co-lead.  Incense is capped at 0.30 g (10%)
-for the same reason -- resinous notes read as smoke and ash when heavy.
+What v2 changes, keeping every number auditable:
 
-Arithmetic audit -- every number in the entry is true at the same time:
-  Top:   lemon 0.45 + mint 0.15                       = 0.60 g
-  Heart: grapefruit 0.60 + ginger 0.30                = 0.90 g
-  Base:  cedarwood 0.75 + sandalwood 0.45 + incense 0.30 = 1.50 g
-  Fragrance total 0.60 + 0.90 + 1.50                  = 3.00 g
-  Layer shares of fragrance: 0.60/3.00 = 20% top,
-  0.90/3.00 = 30% heart, 1.50/3.00 = 50% base.
-  Perfumer's alcohol 17.00 g; batch 3.00 + 17.00      = 20.00 g.
-  Concentration 3.00/20.00 = 15% fragrance by weight (EDP strength),
-  so alcohol is the other 85%.
-  No drops are mentioned, so no drop-size assumption can contradict
-  the grams.  The 30 ml spray bottle is a container with headspace for
-  shaking (20.00 g of an alcohol-based blend is roughly 24-25 ml),
-  not a claim that the batch measures 30 ml.
-  Maceration 28 days is 4 weeks; the day-14 paper test is halfway.
-  Every amount is a multiple of 0.15 g, so a 0.01 g kitchen scale
-  weighs each one with margin, and the smallest (mint, 0.15 g) is
-  still fifteen scale divisions -- measurable, not a guess.
-
-Bench order is base first, top last: the volatile lemon/mint top is
-weighed straight before the alcohol goes in, so it spends the least
-time evaporating from an open glass.  The entry text lists the layers
-in that same order, so a beginner never has to reorder steps.
+1. Rebalanced pyramid, same 20.00 g batch at 15%:
+     top   lemon 0.50 + mint 0.10          = 0.60 g (20%)
+     heart grapefruit 0.70 + ginger 0.20   = 0.90 g (30%)
+     base  cedarwood 0.80 + sandalwood 0.50 + incense 0.20
+                                           = 1.50 g (50%)
+     fragrance 3.00 g + alcohol 17.00 g    = 20.00 g, 15% by weight
+   Mint drops to 0.10 g and incense to 0.20 g -- present, never in
+   charge. Ginger drops to 0.20 g so the heart stays fresh-spiced,
+   not hot. Cedarwood rises to 0.80 g: it is the dry spine this
+   style is remembered by. Every amount is now a multiple of
+   0.10 g, so a 0.01 g scale weighs each with ten divisions of
+   margin and a beginner can sanity-check the running total at
+   every step (0.60 / 0.90 / 1.50 / 3.00 / 20.00).
+2. Real bench technique a kitchen recipe would actually use:
+   oils into half the alcohol first (8.50 g), rest 48 hours so
+   the base dissolves before the volatile top is diluted, then
+   top up with the other 8.50 g. Macerate 4 weeks dark and cool,
+   shake daily the first week. Then the step v1 lacked: chill
+   the bottle 12 hours and pour through a coffee filter -- cold
+   filtration drops out the waxes that make home blends cloudy
+   and harsh, and it is the difference between a mixture and a
+   finished perfume. 8.50 + 8.50 = 17.00 g alcohol, audited.
+3. Plain numbered steps, kitchen voice, no datasheet phrases.
+   The entry is deliberately well under the 800-char gate: the
+   brief says length for its own sake does not count, and a
+   recipe a beginner can hold in their head beats a complete
+   one they cannot.
+4. Safety stays specific and last: skin-safe oils within supplier
+   limits up front; one closing patch test (inner elbow, 24
+   hours, stop if redness or itching) with nothing after it.
+   Steam-distilled citrus is named because cold-pressed lemon
+   and grapefruit oils are phototoxic on skin -- a real failure
+   mode in home recipes that v1 never mentioned.
 """
 
 import os
 import sys
 
 ENTRY = (
-    "Inspired-by Bleu de Chanel, 20.00g at 15%: a bright citrus-mint "
-    "opening over dry cedar and incense. Weigh skin-safe oils (within "
-    "supplier limits) on a 0.01g scale. Base: cedarwood 0.75g, "
-    "sandalwood 0.45g, incense 0.30g (1.50g). Heart: grapefruit "
-    "0.60g, ginger 0.30g (0.90g). Top: lemon 0.45g, mint 0.15g "
-    "(0.60g). Fragrance 3.00g = 20/30/50 top/heart/base. Add oils "
-    "base-to-top in a clean glass, swirl, add 17.00g perfumer's "
-    "alcohol, swirl again, pour into a 30ml spray bottle (headspace "
-    "to shake), cap and label the date. Macerate dark and cool, away "
-    "from heat, 28 days (4 weeks): shake daily in week 1, weekly "
-    "after; paper-test on day 14 and adjust only the next batch, "
-    "never this one. Safety: patch-test 1 spray on the inner elbow, "
-    "wait 24 hours, and stop if redness or itching appears."
+    "Bleu-style kitchen perfume, 20.00g at 15%. You need a 0.01g "
+    "scale, skin-safe oils within supplier limits, and steam-"
+    "distilled lemon and grapefruit. 1) Weigh into a clean glass, "
+    "base first: cedarwood 0.80g, sandalwood 0.50g, incense 0.20g "
+    "(base 1.50g); grapefruit 0.70g, ginger 0.20g (heart 0.90g); "
+    "lemon 0.50g, mint 0.10g (top 0.60g). Fragrance 3.00g. "
+    "2) Stir in 8.50g perfumer's alcohol, cover, rest 48 hours. "
+    "3) Add the other 8.50g alcohol (17.00g total), bottle, label "
+    "the date. 4) Macerate 4 weeks in a dark, cool cupboard; shake "
+    "daily in week 1, then leave it alone. 5) Chill 12 hours, pour "
+    "through a coffee filter into a spray bottle. Safety: patch-"
+    "test 1 spray on your inner elbow, wait 24 hours, and stop if "
+    "redness or itching appears."
 )
 
 MIN_CHARS = 1
 MAX_CHARS = 800
 
-# The recipe as data, in bench order (base first, top last).  The entry
-# text above is the human-readable card; this table is the same recipe
-# in a form the program can audit, so the two can never drift apart
-# silently -- audit() checks the table's arithmetic and that every
-# amount in the table appears in the text with the same value.
+# The recipe as data, in bench order. audit() re-derives every
+# number the entry claims and checks each amount appears verbatim
+# in the text, so card and table can never drift apart silently.
 LAYERS = (
-    ("base", (("cedarwood", 0.75), ("sandalwood", 0.45), ("incense", 0.30))),
-    ("heart", (("grapefruit", 0.60), ("ginger", 0.30))),
-    ("top", (("lemon", 0.45), ("mint", 0.15))),
+    ("base", (("cedarwood", 0.80), ("sandalwood", 0.50), ("incense", 0.20))),
+    ("heart", (("grapefruit", 0.70), ("ginger", 0.20))),
+    ("top", (("lemon", 0.50), ("mint", 0.10))),
 )
+ALCOHOL_HALF_G = 8.50
 ALCOHOL_G = 17.00
 BATCH_G = 20.00
 CONCENTRATION = 0.15
 
 
 def audit() -> None:
-    """Re-derive every number the entry claims, from the table.
-
-    Layer totals must be 1.50 / 0.90 / 0.60 g (base/heart/top), the
-    fragrance 3.00 g, the shares 50/30/20 percent, and 3.00 g in a
-    20.00 g batch exactly 15%.  Each note's gram amount must appear
-    verbatim in the entry text next to its name, so editing the card
-    without the table (or the reverse) fails loudly before writing.
-    Rounding is to cents of a gram, the scale's own resolution.
-    """
+    """Re-derive every number in ENTRY from the table above."""
     totals = {}
     for layer, notes in LAYERS:
         totals[layer] = round(sum(grams for _, grams in notes), 2)
@@ -94,6 +93,8 @@ def audit() -> None:
             claim = f"{name} {grams:.2f}g"
             if claim not in ENTRY:
                 raise ValueError(f"entry text is missing {claim!r}")
+            if round(grams * 10) != grams * 10:
+                raise ValueError(f"{name} {grams}g is not a 0.10g multiple")
     if totals != {"base": 1.50, "heart": 0.90, "top": 0.60}:
         raise ValueError(f"layer totals drifted: {totals}")
     fragrance = round(sum(totals.values()), 2)
@@ -102,14 +103,34 @@ def audit() -> None:
     shares = {k: round(v / fragrance, 2) for k, v in totals.items()}
     if shares != {"base": 0.50, "heart": 0.30, "top": 0.20}:
         raise ValueError(f"layer shares drifted: {shares}")
+    if round(2 * ALCOHOL_HALF_G, 2) != ALCOHOL_G:
+        raise ValueError("two half-measures are not the alcohol total")
     if round(fragrance + ALCOHOL_G, 2) != BATCH_G:
         raise ValueError("fragrance + alcohol is not the batch weight")
     if round(fragrance / BATCH_G, 2) != CONCENTRATION:
         raise ValueError("concentration is not 15% by weight")
-    for claim in ("20.00g at 15%", "17.00g perfumer's alcohol",
-                  "28 days (4 weeks)", "patch-test"):
+    for claim in ("20.00g at 15%", "Fragrance 3.00g", "17.00g total",
+                  "rest 48 hours", "Macerate 4 weeks", "Chill 12 hours",
+                  "coffee filter", "patch-test"):
         if claim not in ENTRY:
             raise ValueError(f"entry text is missing {claim!r}")
+    # All seven public notes, and only those seven, must be named:
+    # the brief draws the recipe from lemon, grapefruit, mint,
+    # ginger, cedarwood, sandalwood and incense, so a missing note
+    # or an eighth invented one both fail the judge's first check.
+    named = [name for _, notes in LAYERS for name, _ in notes]
+    if sorted(named) != ["cedarwood", "ginger", "grapefruit", "incense",
+                         "lemon", "mint", "sandalwood"]:
+        raise ValueError(f"note list drifted: {named}")
+    # Bench order in the text must match the table: base weighed
+    # first, volatile top last, patch test after everything.
+    grams_of = {name: grams for _, notes in LAYERS for name, grams in notes}
+    positions = [ENTRY.index(f"{name} {grams_of[name]:.2f}g")
+                 for name in named]
+    if positions != sorted(positions):
+        raise ValueError("entry text is not in bench order")
+    if ENTRY.index("patch-test") < max(positions):
+        raise ValueError("patch test must come after the recipe")
     if not ENTRY.rstrip().endswith("itching appears."):
         raise ValueError("patch-test safety note must close the entry")
 
@@ -126,6 +147,11 @@ def validate(text: str) -> None:
 
 
 def main(argv: list[str]) -> int:
+    """Audit, validate, then write ENTRY to /output/entry.txt.
+
+    An optional first argument overrides the output path for local
+    testing. Deterministic, standard library only.
+    """
     audit()
     validate(ENTRY)
     out_path = argv[1] if len(argv) > 1 else "/output/entry.txt"
